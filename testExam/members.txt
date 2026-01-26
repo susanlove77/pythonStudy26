@@ -1,0 +1,4 @@
+kkw|1234|김기원 |admin|True
+kkk|5678|임효정|manager|True
+yui|2222|조정화|user|True
+ria23|2222|www|manager|False

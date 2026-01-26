@@ -1,0 +1,333 @@
+import os
+
+# 프로그램에서 사용될 변수들
+run = True  # while에서 전체적으로 사용되는 변수(프로그램 구동)
+session = None  # 로그인상태 저장용 -> 로그인한 사용자의 리스트 인덱스 기억용
+FILE_NAME = "members.txt" #회원 정보를 저장할 메모장 파일명
+members = []  # 지금은 비어있지만 좀 있다 메모장에 있는 내용을 가져와 리스트 처리
+# members는 2차원 배열로 될 것이다.
+# [[          ],[          ],[             ]]
+#      0            1              2      ...
+# [아이디, 비밀번호, 이름 , 권한, 활성화여부]
+#    0       1     2    3       4
+#                  [아이디,비밀번호,이름,권한,활성화여부]
+#                                     [아이디, 비밀번호, 이름, 권한, 활성화여부]
+
+# members[1][3] -> 두번째 회원의 권한을 말함
+
+#변수: uid    pw   name   role    active
+#값: "kkw","1234","김기원","admin","True"
+# kkw|1234|김기원|admin|True 로 메모장에 저장될 예정임
+
+# 파일 처리용 함수들!
+def save_members():
+    """
+    members 2차원 리스트 내용을 members.txt 파일에 저장
+    """
+    with open(FILE_NAME, "w", encoding="utf-8") as f: # with는 자동으로 close를 진행
+            line = f"{members[0]}|{members[1]}|{members[2]}|{members[3]}|{members[4]}\n"
+            #               kkw|      1234|      김기원|       admin|       True
+            f.write(line)
+# save_members() 함수 종료
+
+def load_members():
+    """
+    members.txt 파일을 읽어서 members 리스트에 저장
+    """
+
+   # 파일이 없으면 새파일 생성(암기)
+    if not os.path.exists(FILE_NAME):
+        save_members()
+        return
+
+    with open(FILE_NAME, "r", encoding="utf-8") as f:
+        for line in f:
+            print(f"변조전 데이터 : {line}")
+            data = line.strip().split("|")
+            print(f"변조후 데이터 : {data}")
+            print("-----------------------------------")
+
+            # 변조 후 데이터를 확인해보면 모두다 문자열로 취급됨
+            # 문자열 True를 불리면(True/False) 타입으로 변환
+            data[4] = True if data[4] == "True" else False
+            # 받은 변수  넣을 값  data4번째가 문자열 True이면
+            #                             아니면 False를 넣음
+            print(f"변조후 데이터 : {data}")
+            print("-----------------------------------")
+
+            # 마지막 members 리스트에 넣는다.
+            members.append(data)
+# load_members() 함수 종료
+
+# 프로그램에서 사용될 함수들
+def member_add():
+    # 회원가입용 함수
+    print("member_add 함수로 진입합니다.")
+    # 회원가입에 필요한 기능을 넣음
+    uid = input("아이디: ")
+
+    # 아이디 중복검사
+    for member in members:
+        if member[0]== uid: #{member[0]}|{member[1]}|{member[2]}|{member[3]}|{member[4]}
+            #                    id          pw         name        role      active
+            print("이미 존재하는 아이디입니다.")
+            return
+
+    pw = input ("비밀번호 : ")
+    name = input("이름 : ")
+
+    # 권한선택
+    print("1.admin 2.manager 3.user")
+    roleSelect = input("권한선택 : ")
+
+    role = "user"  # 잘못 클릭해도 user권한으로 기본값
+    if roleSelect == "1":
+        role = "admin"
+    elif roleSelect == "2":
+        role = "manager"
+
+    #==========입력 종료=================
+    print(f"아이디:{uid}  이름: {name}")
+    print(f"권한: {role}  암호: {pw}")
+    #=========입력값 확인=================
+
+    save_True = input("저장하려면 y를 누르세요: ")
+    if save_True == "y":
+        # 저장시작!!
+        members.append([uid,pw,name,role,True]) #리스트로 만듬
+        save_members() # 리스트를 파일에 저장
+        print("회원가입완료")
+# 회원가입용 함수 종료
+    print("member_add 함수를 종료합니다.")
+
+def member_login():
+    # 가입된 회원을 확인하여 로그인 처리 후 session 변수에 인덱스를 넣음
+    print("member_login 함수로 진입합니다.")
+    # 로그인에 필요한 기능을 넣음
+    global session # 전역변수로 생성한 값을 가져옴! (이미 로그인한 상태일수도 있고 아니면 None이면 안한상태일수도 있음)
+    #                                              인덱스
+
+    uid = input("아이디: ")
+    pw = input("비밀번호: ") # 키보드로 아이디와 비밀번호를 입력하고 변수에 넣음
+
+    # 회원목록에서 아이디를 검색(찾아야함)
+    for idx,member in enumerate(members):
+        # enumerate() for문은ㄹ복문으로 인덱스(멤버스의 주소)를 찾아옴
+        # idx -> 1차원 주소
+        # member -> 2차원 리스트
+        print("idx: ", idx)
+        print("member: ",member)
+        # in 1줄씩 가져옴
+        # idx: 0
+        # member: ['kkw', '1234', '김기원 ', 'admin', True]
+        # idx: 1
+        # member: ['kkk', '5678', '임효정', 'manager', True]
+        # idx: 2
+        # member: ['cjh', '2345', '조정화', 'user', True]
+
+        if member[0] == uid: # 키보드로 입력한 uid와 리스트에 있는 값이 같으면 아이디 찾음
+
+            if not member[4] : # active 상태 확인(False이면)
+                print("로그인할수 없는 계정입니다.(블랙리스트/비활성화)")
+                return # 로그인 중단처리! member_login() 함수로 종료
+
+            # 비밀번호 확인
+            if member[1] == pw: # 키보드로 입력한 암호화 리스트[1] 암호가 같으면
+                session = idx # 전역변수에 로그인한 주소를 넣음
+                print(f"{member[2]}님 로그인 성공!")
+                print(f"{member[3]}권한으로 로그인 되었습니다.")
+
+                if member [3] =="admin":
+                    member_admin()
+                return # member_login() 함수로 종료
+            else:
+                print("비밀번호가 다릅니다. 초기메뉴로 리턴합니다.")
+                return # member_login() 함수로 종료
+
+        else: # 예외 발생 가능성 있음 for로 찾으면서 없으면 출력이 될 수 있음
+            print("찾는 id가 없습니다.")
+
+    print("존재하지 않는 아이디 입니다.")
+    # for문이 진행하면서 return에 없는 경우
+    print("member_login 함수를 종료합니다.")
+# 회원로그인용 함수 종료
+
+def member_admin():
+    # 관리자가 로그인 했을 경우 할수 있는 기능을 작성
+    print("member_admin 함수로 진입합니다.")
+    # 다른 사용자 암호 변경 코드
+    print("회원의 비밀번호를 변경합니다.")
+    pw = input("현재 비밀번호: ")
+    # 암호 중복검사
+    for member in members:
+        if member[1] == pw:
+            print("이미 존재하는 비밀번호입니다.")
+            return
+    pw = input("변경할 암호: ")
+    choice = input("선택: ")
+    if choice == "[0]":
+        members[session][1]= input("변경할 암호: ")
+        print("비밀번호 변경 완료")
+
+    elif choice == "[1]":
+        members[session][1]= input("변경할 암호: ")
+        print("비밀번호 변경 완료")
+
+    elif choice == "[2]":
+        members[session][1]= input("변경할 암호: ")
+        print("비밀번호 변경 완료")
+
+    else:
+        print("회원이 없습니다.")
+    # 블랙리스트로 변환 -> active를 False
+
+    uid = input("아이디: ")
+    pw = input("비밀번호: ")
+
+    # if uid in members:
+    #     if not members[uid]
+
+    if uid is None:
+        print("로그인 후 이용 가능합니다.")
+    elif not uid["active"]:
+        print("비활성화 계정입니다.")
+    else:
+        print("메뉴 이용 가능")
+
+    # 권한 부여 -> 사용자의 권한roles를 변경 (manage <-> user)
+    print("1.admin 2. manager 3. user")
+    roleSelect = input("권한변경: ")
+
+    if roleSelect == "1":
+        role = "manager"
+    elif roleSelect == "2":
+        role = "user"
+    else:
+        print("사용자의 권한이 없습니다.")
+
+    print("member_admin 함수로 종료합니다.")
+# 관리자가 사용자 변경사항 함수 종료
+
+def member_logout():
+    print("member_logout 함수로 진입합니다.")
+    # 회원 로그아웃으로 상태 변경 -> session 값을 None으로 변경
+    global session
+    if session == None:
+        print("회원님이 로그아웃 되었습니다.")
+        print("회원이 아니시면 1번을 눌러주세요.")
+    else:
+        print(f"{members[session][2]}님 로그인되었습니다.")
+
+    # 로그인 상태인지를 확인하고 session을 None으로 변경
+    print("member_logout 함수를 종료합니다.")
+
+# 로그아웃 함수를 종료
+
+def member_modify():
+    # 회원 정보 수정
+    print("member_modify 함수로 진입합니다.")
+    if session == None:
+        print("로그인이 필요")
+        return
+    print("[회원 정보 수정]")
+    uid = input("회원 아이디: ")
+    pw = input("암호: ")
+
+    for idx,member in enumerate(members):
+        print("idx: ", idx)
+        print("member: ", member)
+
+    print(f"아이디= {uid},비밀번호={pw}")
+    select = input("수정을 완료하시겠습니까?y/n")
+    if select == "y":
+        print("수정이 완료되었습니다.")
+        members[session][0]= uid
+        members[session][1]= pw
+        save_members()
+    else:
+        print("수정이 취소되었습니다.")
+        return
+
+    # 로그인 상태인지를 확인하고 자산의 정보를 확인하고 수정한다.
+    print("member_modify 함수를 종료합니다.")
+
+# 회원정보 수정 종료
+
+def member_delete():
+    print("member_delete 함수로 진입합니다.")
+    # 회원 탈퇴 또는 회원 유휴등 처리
+    print("회원을 탈퇴하시겠습니까?")
+    yes = True
+    if yes:
+        print("회원을 탈퇴합니다.")
+    else:
+        print("회원을 유지합니다.")
+
+    # 로그인 상태인지를 확인하고 탈퇴는 pop, 유휴(active=False)
+    print("member_delete 함수를 종료합니다.")
+
+    login_user = None
+    while True:
+        if login_user is None:
+            print("로그인 후 이용가능합니다.")
+        else:
+            print("로그인되었습니다.")
+
+            print("탈퇴 완료")
+# 회원탈퇴 종료
+
+# -------------------기능에 대한 함수 생성 끝----------------
+
+def main_menu():
+    print(f"""
+    ==== 엠비씨아카데미 회원관리 프로그램입니다======
+    1. 회원가입    2. 로그인     3. 로그아웃
+    4. 회원정보수정      5. 회원탈퇴
+    9. 프로그램 종료
+    """)
+
+# 메인메뉴용 함수 종료
+
+def member_add_menu():  # 회원가입에서 사용할 메뉴
+    print(f"""
+    ----- 회원권한을 확인하세요.---------
+    1. 관리자    2. 팀장    3. 일반사용자 
+    """)
+
+# ------------------ 메뉴 함수 끝 ------------------
+
+# 프로그램 시작!!!!
+
+load_members() # 프로그램 시작시 파일을 불러오기 -> 1번만! 2차원 배열로 불러옴
+print(members)
+while run :  # 메인 프로그램 실행 코드
+    main_menu()  # 위에서 만든 메인 메뉴함수를 실행
+
+    if session == None :
+        print("현재 비로그인 상태입니다. 로그인하려면 2번을 누르세요! ")
+        print("회원이 아니면 1번을 누르세요!")
+    else:
+        print(f"{members[session][2]}님 환영합니다.")
+
+    select = input(">>>")  # 키보드로 메뉴 선택
+    if select == "1":  # 회원가입 코드
+        member_add()  # 회원가입용 함수 호출
+
+    elif select == "2":  # 로그인 메뉴 선택
+        member_login()  # 로그인용 함수 호출
+
+    elif select == "3":  # 로그아웃 메뉴 선택
+        member_logout()  # 로그아웃 함수 호출
+
+    elif select == "4":  # 회원정보 수정 선택
+        member_modify()  # 회원정보 수정 함수 호출
+
+    elif select == "5":  # 회원탈퇴 선택
+        member_delete()  # 회원정보 삭제 함수 호출
+
+    elif select == "9":  # 프로그램 종료 선택
+        run = False
+
+    else:
+        print("잘못 입력하셨습니다.")
+# while문 종료
